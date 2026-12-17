@@ -41,4 +41,34 @@ app.use("/api/sales", salesRoutes);
 app.use("/api/employees", employeeRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
+});
+
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid JSON body",
+    });
+  }
+
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({
+      success: false,
+      message: err.message || "Bad request",
+    });
+  }
+
+  console.error("Unhandled error:", err);
+
+  return res.status(500).json({
+    success: false,
+    message: "Internal server error",
+  });
+});
+
 module.exports = app;

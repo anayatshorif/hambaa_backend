@@ -30,13 +30,7 @@ router.get(
   getMilkRecords
 );
 
-router.get(
-  "/:id",
-  authorize("FARM_OWNER", "COW_WORKER"),
-  getMilkRecordById
-);
-
-// Owner only summaries
+// Owner only summaries (must be before /:id)
 router.get(
   "/summary/daily",
   authorize("FARM_OWNER"),
@@ -47,6 +41,12 @@ router.get(
   "/summary/monthly",
   authorize("FARM_OWNER"),
   getMonthlySummary
+);
+
+router.get(
+  "/:id",
+  authorize("FARM_OWNER", "COW_WORKER"),
+  getMilkRecordById
 );
 
 module.exports = router;
