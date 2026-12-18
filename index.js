@@ -47,8 +47,13 @@ export default async ({ req, res, error }) => {
   try {
     const port = await ensureServer();
 
+    // Appwrite exposes the request path separately in most runtimes, but use
+    // the URL as a fallback and normalize it before forwarding to Express.
+    const incomingPath = req.path || req.url || "/";
+    const pathname = new URL(incomingPath, "http://localhost").pathname;
+    const normalizedPath = `/${pathname.split("/").filter(Boolean).join("/")}`;
     const query = req.queryString ? `?${req.queryString}` : "";
-    const target = `http://127.0.0.1:${port}${req.path}${query}`;
+    const target = `http://127.0.0.1:${port}${normalizedPath}${query}`;
 
     const hasBody = !["GET", "HEAD"].includes(req.method);
     const headers = cleanHeaders(req.headers, [
